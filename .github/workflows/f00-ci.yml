@@ -1,0 +1,53 @@
+name: F00 foundation CI
+on:
+  push:
+    branches: [main, 'feat/**', 'docs/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify official Gradle wrapper
+        run: echo '498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
+      - name: Validate evidence tooling
+        run: |
+          python3 -m unittest discover -s tools -p 'test_*.py' -v
+          if python3 tools/verify_baseline.py docs/f00/baseline_manifest.example.json; then
+            echo 'Unfilled baseline template incorrectly accepted'
+            exit 1
+          fi
+      - name: Android SDK 35
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Build, lint and unit tests
+        run: ./gradlew --no-daemon assembleDebug lintDebug testDebugUnitTest
+      - name: Verify APK identity, signature, SDK and offline manifest
+        run: |
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify "$apk"
+          "$tools/aapt" dump badging "$apk" > apk-badging.txt
+          "$tools/aapt" dump permissions "$apk" > apk-permissions.txt
+          grep -F "package: name='tr.edu.ktu.galeri.v2'" apk-badging.txt
+          grep -Fx "sdkVersion:'26'" apk-badging.txt
+          grep -Fx "targetSdkVersion:'35'" apk-badging.txt
+          if grep -Fq 'android.permission.INTERNET' apk-permissions.txt; then exit 1; fi
+          sha256sum "$apk" > apk-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f00-ci-evidence
+          if-no-files-found: warn
+          path: |
+            app/build/reports/
+            app/build/test-results/
+            app/build/outputs/apk/debug/app-debug.apk
+            apk-*.txt
