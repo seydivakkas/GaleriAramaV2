@@ -1,0 +1,12 @@
+# F00 decision and risk log
+- ADR-001 independent app ID tr.edu.ktu.galeri.v2; proposed owner approval pending.
+- ADR-002 pinned baseline toolchain; compile/target API 35, min 26; distribution-channel policy must be reviewed before release.
+- ADR-003 offline runtime: no INTERNET permission; installation/build may need internet.
+- ADR-004 private V1 source inspected as reference only; no V1 source, weights, personal data or private license content committed. Owner must approve publication scope and verify each model/dependency license before F07.
+- ADR-005 Preserve Y1, Y2, Y2s, Y3, Y4 and OCR contracts; Y0/ML Kit and B1 require teacher/owner decision. F00 does not implement search or include ML dependencies.
+- R01 private source/model publication approval: BLOCKED.
+- R02 baseline measured on same corpus/qrels/model/device: BLOCKED until real V1 run supplied.
+- R03 Android build and physical smoke: NOT RUN at authoring; see Actions and device evidence.
+- R04 target SDK and Play policy: review at F11.
+- R05 app ID owner approval and academic method inclusion: pending.
+- Version 0.1.0 (versionCode 1), foundation only. No acceptance status until actual evidence.

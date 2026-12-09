@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">GaleriArama V2</string>
+    <string name="foundation_title">GaleriArama V2</string>
+    <string name="foundation_status">F00 — Proje temeli. Galeri ve AI araması henüz uygulanmadı.</string>
+    <string name="photo_access">Fotoğraf erişimi: %1$s</string>
+    <string name="video_access">Video erişimi: %1$s</string>
+    <string name="access_none">Yok</string>
+    <string name="access_selected">Seçili medya erişimi</string>
+    <string name="access_full">Tam</string>
+</resources>
