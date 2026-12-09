@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
@@ -88,7 +89,7 @@ private fun SearchFoundation() {
     var draft by rememberSaveable { mutableStateOf("") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(GallerySpacing.medium),
         verticalArrangement = Arrangement.spacedBy(GallerySpacing.medium)) {
-        OutlinedTextField(value = draft, onValueChange = { draft = it }, modifier = Modifier.fillMaxWidth(),
+        OutlinedTextField(value = draft, onValueChange = { draft = it }, modifier = Modifier.fillMaxWidth().testTag("query_draft"),
             label = { Text(stringResource(R.string.search_draft)) }, singleLine = true,
             leadingIcon = { Icon(GalleryIcons.search, contentDescription = null) })
         StatePanel(ScreenState.NOT_IMPLEMENTED)

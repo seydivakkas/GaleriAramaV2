@@ -15,5 +15,6 @@ for report in reports:
     errors += int(suite.attrib.get("errors", 0))
     skipped += int(suite.attrib.get("skipped", 0))
 print(f"JUnit: tests={tests} failures={failures} errors={errors} skipped={skipped}")
-if tests < 7 or failures or errors or skipped:
+minimum = int(sys.argv[2]) if len(sys.argv) > 2 else 7
+if tests < minimum or failures or errors or skipped:
     sys.exit("Required JVM test gate failed")

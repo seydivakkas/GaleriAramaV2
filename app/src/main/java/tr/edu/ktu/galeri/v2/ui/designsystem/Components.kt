@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -33,7 +34,7 @@ fun GalleryTopBar(title: String, onBack: (() -> Unit)? = null, onSettings: (() -
             }
         },
         actions = {
-            if (onSettings != null) IconButton(onClick = onSettings, modifier = Modifier.size(GallerySpacing.touch)) {
+            if (onSettings != null) IconButton(onClick = onSettings, modifier = Modifier.size(GallerySpacing.touch).testTag("settings_button")) {
                 Icon(GalleryIcons.settings, stringResource(R.string.settings))
             }
         }
@@ -55,6 +56,7 @@ fun GalleryBottomBar(current: MainDestination, navigate: (MainDestination) -> Un
                 MainDestination.SEARCH -> GalleryIcons.search
             }
             NavigationBarItem(selected = current == destination, onClick = { navigate(destination) },
+                modifier = Modifier.testTag("tab_${destination.route}"),
                 icon = { Icon(icon, contentDescription = null) }, label = { Text(label) },
                 alwaysShowLabel = true)
         }

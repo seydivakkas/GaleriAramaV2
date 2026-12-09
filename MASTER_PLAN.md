@@ -1,6 +1,6 @@
 # GaleriAramaV2 — Master Development Plan
 
-Durum: PLAN HAZIR / IMPLEMENTATION NOT STARTED. 12 faz, 98 alt görev.
+Durum: F00 yazılımsal CI PASS; gerçek kabul açık. F01 geliştirme PR'ı. 12 faz, 98 alt görev.
 
 ## Ürün sınırı
 Google Fotoğraflar benzeri galeri iş akışları, özgün kimlik ve Türkçe cihaz içi arama. Bulut, hesap, ücretli API, Magic Eraser, yeni yüz tanıma modeli, üretken düzenleme ve video semantik arama kapsam dışı. Video oynatma kapsam içi.
@@ -8,8 +8,8 @@ Google Fotoğraflar benzeri galeri iş akışları, özgün kimlik ve Türkçe c
 ## Fazlar
 | Faz | Başlık | Bağımlılık | Görev | Durum |
 |---|---|---|---:|---|
-| [F00](docs/phases/F00.md) | Baseline & Scope Freeze | Yok | 8 | PLANNED |
-| [F01](docs/phases/F01.md) | Design System & Navigation | F00 | 8 | PLANNED |
+| [F00](docs/phases/F00.md) | Baseline & Scope Freeze | Yok | 8 | CI PASS / ACCEPTANCE OPEN |
+| [F01](docs/phases/F01.md) | Design System & Navigation | F00 | 8 | IMPLEMENTED / CI PENDING |
 | [F02](docs/phases/F02.md) | Gallery Timeline | F01 | 8 | PLANNED |
 | [F03](docs/phases/F03.md) | Media Viewer | F02 | 7 | PLANNED |
 | [F04](docs/phases/F04.md) | Collections & Albums | F02 | 7 | PLANNED |
