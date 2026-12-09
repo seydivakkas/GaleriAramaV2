@@ -1,9 +1,11 @@
 {
+  "schema_version": 2,
   "v1_commit": null,
   "device": null,
   "android_version": null,
   "run_date_utc": null,
   "protocol": null,
+  "index_settings": null,
   "artifacts": {
     "corpus_manifest": {
       "path": "corpus_manifest.csv",
@@ -20,11 +22,21 @@
     "results": {
       "path": "results.csv",
       "sha256": null
+    },
+    "raw_results": {
+      "path": "raw_results.csv",
+      "sha256": null
     }
   },
   "models": [
     {
-      "path": "model.onnx",
+      "role": "vision",
+      "path": "vision.onnx",
+      "sha256": null
+    },
+    {
+      "role": "text",
+      "path": "text.onnx",
       "sha256": null
     }
   ]

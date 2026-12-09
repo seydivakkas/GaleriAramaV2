@@ -32,7 +32,9 @@ jobs:
       - name: Android SDK 35
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - name: Build, lint and unit tests
-        run: ./gradlew --no-daemon assembleDebug lintDebug testDebugUnitTest
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest lintDebug testDebugUnitTest
+      - name: Verify JVM test execution
+        run: python3 tools/check_junit.py app/build/test-results/testDebugUnitTest
       - name: Verify APK identity, signature, SDK and offline manifest
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk
@@ -44,7 +46,7 @@ jobs:
           grep -Fx "sdkVersion:'26'" apk-badging.txt
           grep -Fx "targetSdkVersion:'35'" apk-badging.txt
           if grep -Fq 'android.permission.INTERNET' apk-permissions.txt; then exit 1; fi
-          sha256sum "$apk" > apk-sha256.txt
+          sha256sum "$apk" | tee apk-sha256.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -54,4 +56,5 @@ jobs:
             app/build/reports/
             app/build/test-results/
             app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/androidTest/debug/*.apk
             apk-*.txt
