@@ -6,3 +6,8 @@ Initial run: https://github.com/seydivakkas/GaleriAramaV2/actions/runs/483252047
 - SDK setup: FAIL, sdkmanager command not found (127).
 - Android build, lint, Kotlin/JUnit, APK verification: SKIPPED, not passed.
 - Corrective commit adds Android command-line-tools setup action before sdkmanager. Check subsequent CI runs for actual result. Physical device acceptance and real V1 baseline remain BLOCKED.
+
+Second run: https://github.com/seydivakkas/GaleriAramaV2/actions/runs/48325388761 (commit 35f7dd462c5eb0710b73fd41e1fe81ca9090f4ba).
+- Wrapper PASS; Python validator 6/6 PASS (0.012s); empty template rejection PASS.
+- Android setup action installed command-line tools, then failed on obsolete default package 'tools'; build/lint/JUnit/APK checks skipped.
+- Override setup-android packages to platform-tools; sdkmanager then installs API 35 and build-tools. Subsequent CI result remains to be checked.
