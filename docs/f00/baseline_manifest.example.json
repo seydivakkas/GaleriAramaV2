@@ -1,0 +1,31 @@
+{
+  "v1_commit": null,
+  "device": null,
+  "android_version": null,
+  "run_date_utc": null,
+  "protocol": null,
+  "artifacts": {
+    "corpus_manifest": {
+      "path": "corpus_manifest.csv",
+      "sha256": null
+    },
+    "qrels": {
+      "path": "qrels.csv",
+      "sha256": null
+    },
+    "queries": {
+      "path": "queries.csv",
+      "sha256": null
+    },
+    "results": {
+      "path": "results.csv",
+      "sha256": null
+    }
+  },
+  "models": [
+    {
+      "path": "model.onnx",
+      "sha256": null
+    }
+  ]
+}
