@@ -1,0 +1,3 @@
+# Agent instructions
+
+Read MASTER_PLAN.md, CONSTRAINTS.md and active docs/phases/Fxx.md before coding. Implement only the active phase and accepted dependencies. Never mark tests passed without evidence. Preserve search contracts and zero image analysis at query time. Do not copy private V1 code/assets into this public repo without explicit publication authorization and license checks. No fake production data, cloud or paid API. Use reviewable commits and phase PRs. Protect original media and respect Android consent and partial access. Record exact commands and blockers. Do not merge or mark device acceptance without owner approval.
