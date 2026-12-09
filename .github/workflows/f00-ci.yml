@@ -25,6 +25,8 @@ jobs:
             echo 'Unfilled baseline template incorrectly accepted'
             exit 1
           fi
+      - name: Set up Android command-line tools
+        uses: android-actions/setup-android@v3
       - name: Android SDK 35
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - name: Build, lint and unit tests
