@@ -12,7 +12,9 @@ class FoundationTest {
 
     @Test fun launchesAndShowsHonestScope() {
         compose.onNodeWithText("GaleriArama V2").assertIsDisplayed()
-        compose.onNodeWithText("Cihaz fotoğrafları ve videoları F02 ile bağlanacak.").assertExists()
+        compose.onNodeWithTag("tab_photos").assertIsSelected()
+        compose.onNodeWithTag("settings_button").performClick()
+        compose.onNodeWithText("F02 — Yerel galeri. Medya görüntüleyici ve AI araması henüz uygulanmadı.").assertExists()
     }
 
     @Test fun independentIdentityAndNoInternet() {

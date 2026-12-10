@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">GaleriArama V2</string>
     <string name="foundation_title">GaleriArama V2</string>
-    <string name="foundation_status">F01 — Tasarım ve navigasyon. Galeri ve AI araması henüz uygulanmadı.</string>
+    <string name="foundation_status">F02 — Yerel galeri. Medya görüntüleyici ve AI araması henüz uygulanmadı.</string>
     <string name="photo_access">Fotoğraf erişimi: %1$s</string>
     <string name="video_access">Video erişimi: %1$s</string>
     <string name="access_none">Yok</string>
@@ -37,4 +37,14 @@
     <string name="clear_selection">Seçimi temizle</string>
     <string name="selection_count">%1$d öğe seçildi</string>
     <string name="cancel">İptal</string>
+    <string name="request_media">Medya erişimi ver</string>
+    <string name="manage_media_access">Erişimi düzenle</string>
+    <string name="retry_gallery">Yeniden dene</string>
+    <string name="refresh_gallery">Yenile</string>
+    <string name="jump_to_month">Tarihe git</string>
+    <string name="grid_density">Izgara: %1$d</string>
+    <string name="unknown_date">Tarihi bilinmeyen</string>
+    <string name="video_item">Video</string>
+    <string name="photo_item">Fotoğraf</string>
+    <string name="thumbnail_error">Önizleme açılamadı</string>
 </resources>

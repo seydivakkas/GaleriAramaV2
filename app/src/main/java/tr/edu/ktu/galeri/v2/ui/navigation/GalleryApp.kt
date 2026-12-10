@@ -18,9 +18,11 @@ import androidx.navigation.navArgument
 import tr.edu.ktu.galeri.v2.R
 import tr.edu.ktu.galeri.v2.core.*
 import tr.edu.ktu.galeri.v2.ui.designsystem.*
+import tr.edu.ktu.galeri.v2.media.GalleryScope
+import tr.edu.ktu.galeri.v2.ui.gallery.GalleryScreen
 
 @Composable
-fun GalleryApp(access: AccessSnapshot, onSystemSettings: () -> Unit, navController: NavHostController = rememberNavController()) {
+fun GalleryApp(access: AccessSnapshot, onSystemSettings: () -> Unit, navController: NavHostController = rememberNavController(), scope: GalleryScope = GalleryScope(access, 0, true), onRequestMedia: () -> Unit = onSystemSettings) {
     GalleryTheme {
         val entry by navController.currentBackStackEntryAsState()
         val route = entry?.destination?.route ?: MainDestination.PHOTOS.route
@@ -50,7 +52,7 @@ fun GalleryApp(access: AccessSnapshot, onSystemSettings: () -> Unit, navControll
         ) { padding ->
             NavHost(navController, startDestination = MainDestination.PHOTOS.route,
                 modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
-                composable(MainDestination.PHOTOS.route) { PhotosFoundation(access, onSystemSettings) }
+                composable(MainDestination.PHOTOS.route) { GalleryScreen(scope, onRequestMedia, onSystemSettings) { id -> navController.navigate(Routes.media(id)) { launchSingleTop = true } } }
                 composable(MainDestination.COLLECTIONS.route) { FoundationPage(R.string.collections_pending) }
                 composable(MainDestination.SEARCH.route) { SearchFoundation() }
                 composable(Routes.SETTINGS) { SettingsFoundation(access, onSystemSettings) }
@@ -62,17 +64,6 @@ fun GalleryApp(access: AccessSnapshot, onSystemSettings: () -> Unit, navControll
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun PhotosFoundation(access: AccessSnapshot, onSettings: () -> Unit) {
-    val state = photoFoundationState(access)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(GallerySpacing.medium)) {
-        SectionHeader(stringResource(R.string.photos))
-        if (state != ScreenState.NOT_IMPLEMENTED) StatePanel(state, onAction = onSettings, actionLabel = stringResource(R.string.system_permissions))
-        StatePanel(ScreenState.NOT_IMPLEMENTED)
-        Text(stringResource(R.string.gallery_pending), style = MaterialTheme.typography.bodyMedium)
     }
 }
 
