@@ -18,3 +18,5 @@ Run `./gradlew assembleDebug assembleDebugAndroidTest lintDebug testDebugUnitTes
 
 ## CI correction
 First commits 475ce1d and 076edd7 failed Kotlin compilation because GalleryApp lacked dp import and PhotoViewer transformable overload required ExperimentalFoundationApi opt-in. Corrective commit fixes both and passes the media-location callback to MediaViewer instead of TextButton. Final CI must be verified on exact head.
+
+CI 9eeed08: Kotlin compile errors resolved; lint failed ProduceStateDoesNotAssignValue in metadata coordinates producer. Replaced it with keyed mutable state and cancellable LaunchedEffect; coordinates are immediately cleared when URI/revision/permission changes. No lint suppression or baseline. Recheck final CI.

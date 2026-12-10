@@ -159,9 +159,15 @@ private fun ViewerPreview(item: LocalMedia, loader: ImageLoader) {
 private fun MediaInfoPanel(item: LocalMedia, revision: Long, onRequestLocation: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val needsPermission = remember(item.id, revision) { requiresMediaLocationPermission(context, item.kind) }
-    val coordinates by produceState<MediaCoordinates?>(null, item.uri, revision, needsPermission) {
-        value = null
-        if (!needsPermission) value = readMediaLocation(context.applicationContext, item)
+    // A fresh state slot for every authorized media/revision prevents old coordinates
+    // from appearing even for the frame before the effect starts.
+    var coordinates by remember(item.uri, revision, needsPermission) {
+        mutableStateOf<MediaCoordinates?>(null)
+    }
+    LaunchedEffect(item.uri, revision, needsPermission) {
+        if (!needsPermission) {
+            coordinates = readMediaLocation(context.applicationContext, item)
+        }
     }
     val unknown = stringResource(R.string.unknown_value)
     val locale = Locale.forLanguageTag("tr-TR")
