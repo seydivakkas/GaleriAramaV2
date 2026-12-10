@@ -59,7 +59,7 @@
     <string name="viewer_dimensions">Çözünürlük: %1$s</string>
     <string name="viewer_dimensions_value">%1$d × %2$d</string>
     <string name="viewer_duration">Süre: %1$s</string>
-    <string name="viewer_location_unavailable">Konum bilgisi okunmuyor; ek konum izni istenmedi.</string>
+    <string name="viewer_location_unavailable">Konum bilgisi yok veya erişilemiyor.</string>
     <string name="zoom_out">Küçült</string>
     <string name="zoom_reset">Sıfırla</string>
     <string name="zoom_in">Büyüt</string>
@@ -67,4 +67,7 @@
     <string name="video_play">Oynat</string>
     <string name="video_unmute">Sesi aç</string>
     <string name="video_mute">Sessiz</string>
+    <string name="viewer_location_permission_note">Fotoğrafın kayıtlı konumunu görmek için medya konumu izni gerekir. Cihazın canlı konumu kullanılmaz.</string>
+    <string name="viewer_location_permission">Fotoğraf konum izni ver</string>
+    <string name="viewer_location">Kayıtlı konum: %1$.5f, %2$.5f</string>
 </resources>

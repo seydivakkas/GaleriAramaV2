@@ -17,6 +17,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import coil3.ImageLoader
+import coil3.compose.AsyncImage
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
+import coil3.size.Scale
+import coil3.video.VideoFrameDecoder
+import androidx.compose.ui.layout.ContentScale
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -37,7 +44,7 @@ private sealed interface ViewerData {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun MediaViewer(id: MediaId, scope: GalleryScope, onBack: () -> Unit) {
+fun MediaViewer(id: MediaId, scope: GalleryScope, onBack: () -> Unit, onRequestLocation: () -> Unit = {}) {
     val context = LocalContext.current
     val source = remember(context.applicationContext) { MediaStoreSource(context.applicationContext) }
     var currentId by rememberSaveable(id.value) { mutableStateOf(id.value) }
@@ -89,6 +96,10 @@ fun MediaViewer(id: MediaId, scope: GalleryScope, onBack: () -> Unit) {
                         }
                     }
                 }
+                val previewLoader = remember(context.applicationContext) {
+                    ImageLoader.Builder(context.applicationContext).components { add(VideoFrameDecoder.Factory()) }.build()
+                }
+                DisposableEffect(previewLoader) { onDispose { previewLoader.shutdown() } }
                 Column(Modifier.fillMaxSize().background(Color.Black)) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp),
                         verticalAlignment = Alignment.CenterVertically) {
@@ -115,9 +126,9 @@ fun MediaViewer(id: MediaId, scope: GalleryScope, onBack: () -> Unit) {
                                     savedVideoId = media.id
                                     savedPosition = position
                                 })
-                        } else Box(Modifier.fillMaxSize().background(Color.Black))
+                        } else ViewerPreview(media, previewLoader)
                     }
-                    if (info) MediaInfoPanel(item, Modifier.heightIn(max = 250.dp))
+                    if (info && !pager.isScrollInProgress) MediaInfoPanel(item, scope.revision, onRequestLocation, Modifier.heightIn(max = 250.dp))
                 }
             }
         }
@@ -134,7 +145,24 @@ private fun UnavailableMedia(onBack: () -> Unit, onRetry: () -> Unit) {
 }
 
 @Composable
-private fun MediaInfoPanel(item: LocalMedia, modifier: Modifier = Modifier) {
+private fun ViewerPreview(item: LocalMedia, loader: ImageLoader) {
+    val context = LocalContext.current
+    val request = remember(item.uri, context) {
+        ImageRequest.Builder(context).data(android.net.Uri.parse(item.uri)).size(512, 512).scale(Scale.FIT)
+            .memoryCachePolicy(CachePolicy.DISABLED).diskCachePolicy(CachePolicy.DISABLED).build()
+    }
+    AsyncImage(model = request, imageLoader = loader, contentDescription = null,
+        modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+}
+
+@Composable
+private fun MediaInfoPanel(item: LocalMedia, revision: Long, onRequestLocation: () -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val needsPermission = remember(item.id, revision) { requiresMediaLocationPermission(context, item.kind) }
+    val coordinates by produceState<MediaCoordinates?>(null, item.uri, revision, needsPermission) {
+        value = null
+        if (!needsPermission) value = readMediaLocation(context.applicationContext, item)
+    }
     val unknown = stringResource(R.string.unknown_value)
     val locale = Locale.forLanguageTag("tr-TR")
     val date = item.timestampMillis?.let {
@@ -151,7 +179,15 @@ private fun MediaInfoPanel(item: LocalMedia, modifier: Modifier = Modifier) {
             Text(stringResource(R.string.viewer_size, item.sizeBytes?.let { android.text.format.Formatter.formatFileSize(LocalContext.current, it) } ?: unknown))
             Text(stringResource(R.string.viewer_dimensions, dimensions))
             if (item.kind == MediaKind.VIDEO) Text(stringResource(R.string.viewer_duration, item.durationMillis?.let { formatPlayback(it) } ?: unknown))
-            Text(stringResource(R.string.viewer_location_unavailable), style = MaterialTheme.typography.bodySmall)
+            val location = coordinates
+            if (needsPermission) {
+                Text(stringResource(R.string.viewer_location_permission_note), style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = onRequestLocation, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.viewer_location_permission))
+                }
+            } else if (location != null) {
+                Text(stringResource(R.string.viewer_location, location.latitude, location.longitude))
+            } else Text(stringResource(R.string.viewer_location_unavailable), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

@@ -91,7 +91,7 @@ internal fun LocalVideoViewer(media: LocalMedia, initialPosition: Long, muted: B
             val active = player
             if (active != null && !error) AndroidView(
                 factory = { PlayerView(it).apply { useController = false; this.player = active } },
-                update = { it.player = active }, modifier = Modifier.fillMaxSize())
+                update = { it.player = active }, onRelease = { it.player = null }, modifier = Modifier.fillMaxSize())
             if (error) Text(stringResource(R.string.viewer_decode_error), color = Color.White, modifier = Modifier.align(Alignment.Center))
         }
         if (!error && player != null) Surface(color = MaterialTheme.colorScheme.surface) {

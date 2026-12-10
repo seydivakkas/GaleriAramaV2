@@ -21,10 +21,17 @@ class MainActivity : ComponentActivity() {
         refreshAccess(scope.active)
     }
 
+    private val requestLocation = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        refreshAccess(scope.active)
+    }
+    private fun requestMediaLocation() {
+        if (Build.VERSION.SDK_INT >= 29) requestLocation.launch("android.permission.ACCESS_MEDIA_LOCATION")
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { GalleryApp(scope.access, ::openSystemSettings, scope = scope, onRequestMedia = ::requestAccess) }
+        setContent { GalleryApp(scope.access, ::openSystemSettings, scope = scope, onRequestMedia = ::requestAccess, onRequestLocation = ::requestMediaLocation) }
     }
     override fun onResume() {
         super.onResume()

@@ -23,11 +23,12 @@ import tr.edu.ktu.galeri.v2.ui.gallery.GalleryScreen
 import tr.edu.ktu.galeri.v2.ui.viewer.MediaViewer
 
 @Composable
-fun GalleryApp(access: AccessSnapshot, onSystemSettings: () -> Unit, navController: NavHostController = rememberNavController(), scope: GalleryScope = GalleryScope(access, 0, true), onRequestMedia: () -> Unit = onSystemSettings) {
+fun GalleryApp(access: AccessSnapshot, onSystemSettings: () -> Unit, navController: NavHostController = rememberNavController(), scope: GalleryScope = GalleryScope(access, 0, true), onRequestMedia: () -> Unit = onSystemSettings, onRequestLocation: () -> Unit = onSystemSettings) {
     val latestScope = rememberUpdatedState(scope)
     val latestAccess = rememberUpdatedState(access)
     val latestRequest = rememberUpdatedState(onRequestMedia)
     val latestSettings = rememberUpdatedState(onSystemSettings)
+    val latestLocation = rememberUpdatedState(onRequestLocation)
     GalleryTheme {
         val entry by navController.currentBackStackEntryAsState()
         val route = entry?.destination?.route ?: MainDestination.PHOTOS.route
@@ -67,7 +68,7 @@ fun GalleryApp(access: AccessSnapshot, onSystemSettings: () -> Unit, navControll
                     if (id == null) {
                         Column(Modifier.padding(16.dp)) {
                             Text(stringResource(R.string.invalid_route))
-                            TextButton(onClick = { navController.popBackStack() }) { Text(stringResource(R.string.navigate_back)) }
+                            TextButton(onClick = { navController.popBackStack() }, latestLocation.value) { Text(stringResource(R.string.navigate_back)) }
                         }
                     } else MediaViewer(id, latestScope.value.copy(active = latestScope.value.active && activeRoute.value == Routes.MEDIA), { navController.popBackStack() })
                 }

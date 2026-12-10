@@ -58,6 +58,16 @@ class ViewerPolicyTest {
         assertTrue(supportedViewerActions(MediaKind.PHOTO, emptySet()).isEmpty())
         assertEquals(setOf(ViewerAction.SHARE), supportedViewerActions(MediaKind.VIDEO,setOf(ViewerAction.SHARE,ViewerAction.EDIT)))
     }
+    @Test fun videoLocationParsesSignedCoordinates() {
+        assertEquals(MediaCoordinates(41.0,39.5), parseVideoLocation("+41.0+39.5/"))
+        assertEquals(MediaCoordinates(-12.5,-45.0), parseVideoLocation("-12.5-45.0+3.0/"))
+    }
+    @Test fun invalidLocationRejected() {
+        assertNull(parseVideoLocation("+91.0+39.0/"))
+        assertNull(parseVideoLocation("not coordinates"))
+        assertNull(validCoordinates(Double.NaN,0.0))
+        assertNull(validCoordinates(10.0,181.0))
+    }
     @Test fun playbackFormat() {
         assertEquals("0:00", formatPlayback(-1))
         assertEquals("1:05", formatPlayback(65000))
