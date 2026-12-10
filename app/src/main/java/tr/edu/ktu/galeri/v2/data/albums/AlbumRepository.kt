@@ -35,7 +35,7 @@ class AlbumRepository(context: Context) {
         val record = dao.snapshot().firstOrNull { it.album.id == id } ?: error("Album missing")
         val valid = CollectionPolicy.selectedTokens(selected.keys, CollectionPolicy.resolve(record, visible).items)
         check(stillCurrent() && valid == selected)
-        dao.removeMembers(id, selected.keys)
+        dao.removeMembers(id, selected)
     }
     suspend fun cover(id: String, selected: String, expectedToken: String, scope: GalleryScope, stillCurrent: () -> Boolean) {
         val item = CollectionPolicy.visible(source.read(scope), scope).firstOrNull { it.id == selected }

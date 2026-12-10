@@ -54,7 +54,7 @@ class AlbumDatabaseTest {
         dao.addMembers("a",listOf(member("a","m")))
         assertFalse(dao.chooseCover("a","m","wrong"))
         assertTrue(dao.chooseCover("a","m","generation:v1:1"))
-        dao.removeMembers("a",setOf("m"))
+        dao.removeMembers("a",mapOf("m" to "generation:v1:1"))
         assertNull(dao.findAlbum("a")?.coverMediaId)
         assertTrue(dao.snapshot().single().members.isEmpty())
     }
@@ -91,6 +91,16 @@ class AlbumDatabaseTest {
         assertEquals("Before",record.album.name)
         assertNull(record.album.coverMediaId)
         assertEquals("m",record.members.single().mediaId)
+    }
+    @Test fun staleRemovalCannotDeleteReplacementOrOtherMembers() = runBlocking {
+        val dao=open(); dao.insertAlbum(album("a"))
+        dao.addMembers("a",listOf(member("a","m","generation:v1:2"),member("a","n")))
+        try {
+            dao.removeMembers("a",linkedMapOf("n" to "generation:v1:1","m" to "generation:v1:1"))
+            fail("expected stale selection rejection")
+        } catch (_: IllegalStateException) {}
+        assertEquals("generation:v1:2",dao.findMember("a","m")?.identityToken)
+        assertNotNull(dao.findMember("a","n"))
     }
     @Test fun explicitReplacementClearsOldCover() = runBlocking {
         val dao=open(); dao.insertAlbum(album("a"))

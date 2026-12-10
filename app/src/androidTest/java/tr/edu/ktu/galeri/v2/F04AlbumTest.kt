@@ -14,7 +14,8 @@ class F04AlbumTest {
         compose.onNodeWithTag("tab_collections").performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithTag("create_album").fetchSemanticsNodes().any {
-                it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.OnClick)
+                it.config.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick) &&
+                    !it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled)
             }
         }
         compose.onNodeWithTag("create_album").performClick()

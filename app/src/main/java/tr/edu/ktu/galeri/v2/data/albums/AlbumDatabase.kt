@@ -69,10 +69,12 @@ abstract class AlbumDao {
     }
 
     @Transaction
-    open suspend fun removeMembers(albumId: String, mediaIds: Set<String>) {
+    open suspend fun removeMembers(albumId: String, expected: Map<String, String>) {
         val album = requireNotNull(findAlbum(albumId))
-        for (id in mediaIds) deleteMember(albumId, id)
-        if (album.coverMediaId?.let { it in mediaIds } == true) updateCover(albumId, null)
+        // Reject the entire operation if another transaction replaced or removed a selected membership.
+        for ((id, token) in expected) check(findMember(albumId, id)?.identityToken == token)
+        for (id in expected.keys) deleteMember(albumId, id)
+        if (album.coverMediaId?.let { it in expected } == true) updateCover(albumId, null)
     }
 
     @Transaction

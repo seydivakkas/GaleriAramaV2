@@ -54,6 +54,7 @@ class MediaStoreSource(context: Context) {
     }
 
     suspend fun read(scope: GalleryScope): List<LocalMedia> = withContext(Dispatchers.IO) {
+        if (!scope.allows(MediaKind.PHOTO) && !scope.allows(MediaKind.VIDEO)) return@withContext emptyList()
         val output = ArrayList<LocalMedia>()
         val jobContext = currentCoroutineContext()
         val columns = listOf("_id", "_display_name", "mime_type", "datetaken", "date_added", "_size", "bucket_display_name", "bucket_id", "width", "height") +
