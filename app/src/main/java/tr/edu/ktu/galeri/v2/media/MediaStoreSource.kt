@@ -56,7 +56,8 @@ class MediaStoreSource(context: Context) {
     suspend fun read(scope: GalleryScope): List<LocalMedia> = withContext(Dispatchers.IO) {
         val output = ArrayList<LocalMedia>()
         val jobContext = currentCoroutineContext()
-        val columns = listOf("_id", "_display_name", "mime_type", "datetaken", "date_added", "_size", "bucket_display_name", "width", "height")
+        val columns = listOf("_id", "_display_name", "mime_type", "datetaken", "date_added", "_size", "bucket_display_name", "bucket_id", "width", "height") +
+            if (Build.VERSION.SDK_INT >= 30) listOf("generation_added") else emptyList()
         for (volume in volumes().sorted()) {
             for (kind in MediaKind.entries) {
                 jobContext.ensureActive()
@@ -78,7 +79,8 @@ class MediaStoreSource(context: Context) {
                             if (kind == MediaKind.VIDEO) c.longOrNull("duration")?.takeIf { it >= 0 } else null,
                             c.stringOrNull("bucket_display_name"),
                             c.longOrNull("width")?.takeIf { it in 1..Int.MAX_VALUE.toLong() }?.toInt(),
-                            c.longOrNull("height")?.takeIf { it in 1..Int.MAX_VALUE.toLong() }?.toInt()
+                            c.longOrNull("height")?.takeIf { it in 1..Int.MAX_VALUE.toLong() }?.toInt(),
+                            volume, c.stringOrNull("bucket_id"), c.longOrNull("generation_added"), c.longOrNull("date_added")
                         ))
                     }
                 }
