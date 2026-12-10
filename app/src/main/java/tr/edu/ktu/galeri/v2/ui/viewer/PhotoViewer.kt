@@ -1,5 +1,6 @@
 package tr.edu.ktu.galeri.v2.ui.viewer
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberTransformableState
@@ -28,6 +29,7 @@ import coil3.size.Scale
 import tr.edu.ktu.galeri.v2.R
 import tr.edu.ktu.galeri.v2.media.LocalMedia
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun PhotoViewer(media: LocalMedia, onZoomed: (Boolean) -> Unit) {
     val context = LocalContext.current

@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -68,9 +69,9 @@ fun GalleryApp(access: AccessSnapshot, onSystemSettings: () -> Unit, navControll
                     if (id == null) {
                         Column(Modifier.padding(16.dp)) {
                             Text(stringResource(R.string.invalid_route))
-                            TextButton(onClick = { navController.popBackStack() }, latestLocation.value) { Text(stringResource(R.string.navigate_back)) }
+                            TextButton(onClick = { navController.popBackStack() }) { Text(stringResource(R.string.navigate_back)) }
                         }
-                    } else MediaViewer(id, latestScope.value.copy(active = latestScope.value.active && activeRoute.value == Routes.MEDIA), { navController.popBackStack() })
+                    } else MediaViewer(id, latestScope.value.copy(active = latestScope.value.active && activeRoute.value == Routes.MEDIA), { navController.popBackStack() }, latestLocation.value)
                 }
                 composable(Routes.ALBUM, arguments = listOf(navArgument(Routes.ALBUM_ARG) { type = NavType.StringType })) { item ->
                     FoundationPage(if (AlbumId.parse(item.arguments?.getString(Routes.ALBUM_ARG)) == null) R.string.invalid_route else R.string.album_pending)
