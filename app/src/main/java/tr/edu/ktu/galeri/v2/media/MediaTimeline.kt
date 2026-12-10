@@ -19,7 +19,8 @@ data class GalleryScope(val access: AccessSnapshot, val revision: Long, val acti
 data class LocalMedia(
     val id: String, val uri: String, val kind: MediaKind,
     val name: String, val mime: String?, val timestampMillis: Long?,
-    val sizeBytes: Long?, val durationMillis: Long?, val bucket: String?
+    val sizeBytes: Long?, val durationMillis: Long?, val bucket: String?,
+    val width: Int? = null, val height: Int? = null
 )
 
 fun mediaKey(volume: String, kind: MediaKind, id: Long): String =

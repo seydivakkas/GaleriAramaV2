@@ -14,7 +14,7 @@ class FoundationTest {
         compose.onNodeWithText("GaleriArama V2").assertIsDisplayed()
         compose.onNodeWithTag("tab_photos").assertIsSelected()
         compose.onNodeWithTag("settings_button").performClick()
-        compose.onNodeWithText("F02 — Yerel galeri. Medya görüntüleyici ve AI araması henüz uygulanmadı.").assertExists()
+        compose.onNodeWithText("F03 — Yerel galeri ve medya görüntüleyici. AI araması henüz uygulanmadı.").assertExists()
     }
 
     @Test fun independentIdentityAndNoInternet() {
