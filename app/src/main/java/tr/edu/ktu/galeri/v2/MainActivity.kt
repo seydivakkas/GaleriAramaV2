@@ -9,21 +9,34 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
 import tr.edu.ktu.galeri.v2.core.*
+import tr.edu.ktu.galeri.v2.media.GalleryScope
 import tr.edu.ktu.galeri.v2.ui.navigation.GalleryApp
 
 class MainActivity : ComponentActivity() {
-    private var access by mutableStateOf(AccessSnapshot(MediaAccess.NONE, MediaAccess.NONE))
+    private var scope by mutableStateOf(GalleryScope(AccessSnapshot(MediaAccess.NONE, MediaAccess.NONE), 0, false))
+    private val requestMedia = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        refreshAccess(scope.active)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        refreshAccess()
-        setContent { GalleryApp(access, ::openSystemSettings) }
+        setContent { GalleryApp(scope.access, ::openSystemSettings, scope = scope, onRequestMedia = ::requestAccess) }
     }
     override fun onResume() {
         super.onResume()
-        refreshAccess()
+        refreshAccess(true)
+    }
+    override fun onPause() {
+        // Clear displayed authorization scope before a permission dialog or background transition.
+        scope = scope.copy(revision = scope.revision + 1, active = false)
+        super.onPause()
+    }
+    private fun requestAccess() {
+        requestMedia.launch(MediaAccessPolicy.requestPermissions(Build.VERSION.SDK_INT).toTypedArray())
     }
     private fun openSystemSettings() {
         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
@@ -34,13 +47,13 @@ class MainActivity : ComponentActivity() {
         }
     }
     private fun granted(permission: String) = checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
-    private fun refreshAccess() {
-        access = MediaAccessPolicy.resolve(
+    private fun refreshAccess(active: Boolean) {
+        scope = GalleryScope(MediaAccessPolicy.resolve(
             Build.VERSION.SDK_INT,
             granted("android.permission.READ_EXTERNAL_STORAGE"),
             granted("android.permission.READ_MEDIA_IMAGES"),
             granted("android.permission.READ_MEDIA_VIDEO"),
             granted("android.permission.READ_MEDIA_VISUAL_USER_SELECTED")
-        )
+        ), scope.revision + 1, active)
     }
 }
