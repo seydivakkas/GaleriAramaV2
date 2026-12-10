@@ -29,7 +29,7 @@ class AlbumRepository(context: Context) {
         check(stillCurrent() && members.associate { it.mediaId to it.identityToken } == selected)
         dao.addMembers(id, members)
     }
-    suspend fun remove(id: String, selected: Set<String>, scope: GalleryScope, stillCurrent: () -> Boolean) {
+    suspend fun remove(id: String, selected: Map<String, String>, scope: GalleryScope, stillCurrent: () -> Boolean) {
         require(selected.isNotEmpty())
         val visible = CollectionPolicy.visible(source.read(scope), scope)
         val record = dao.snapshot().firstOrNull { it.album.id == id } ?: error("Album missing")
