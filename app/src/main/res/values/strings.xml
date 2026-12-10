@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">GaleriArama V2</string>
     <string name="foundation_title">GaleriArama V2</string>
-    <string name="foundation_status">F02 — Yerel galeri. Medya görüntüleyici ve AI araması henüz uygulanmadı.</string>
+    <string name="foundation_status">F03 — Yerel galeri ve medya görüntüleyici. AI araması henüz uygulanmadı.</string>
     <string name="photo_access">Fotoğraf erişimi: %1$s</string>
     <string name="video_access">Video erişimi: %1$s</string>
     <string name="access_none">Yok</string>
@@ -47,4 +47,27 @@
     <string name="video_item">Video</string>
     <string name="photo_item">Fotoğraf</string>
     <string name="thumbnail_error">Önizleme açılamadı</string>
+    <string name="viewer_count">%1$d / %2$d</string>
+    <string name="viewer_info">Medya bilgileri</string>
+    <string name="viewer_unavailable">Medya artık erişilebilir değil veya açılamadı.</string>
+    <string name="viewer_decode_error">Medya oynatılamadı veya görüntü açılamadı.</string>
+    <string name="unknown_value">Bilinmiyor</string>
+    <string name="viewer_name">Ad: %1$s</string>
+    <string name="viewer_date">Tarih: %1$s</string>
+    <string name="viewer_type">Tür: %1$s</string>
+    <string name="viewer_size">Boyut: %1$s</string>
+    <string name="viewer_dimensions">Çözünürlük: %1$s</string>
+    <string name="viewer_dimensions_value">%1$d × %2$d</string>
+    <string name="viewer_duration">Süre: %1$s</string>
+    <string name="viewer_location_unavailable">Konum bilgisi yok veya erişilemiyor.</string>
+    <string name="zoom_out">Küçült</string>
+    <string name="zoom_reset">Sıfırla</string>
+    <string name="zoom_in">Büyüt</string>
+    <string name="video_pause">Duraklat</string>
+    <string name="video_play">Oynat</string>
+    <string name="video_unmute">Sesi aç</string>
+    <string name="video_mute">Sessiz</string>
+    <string name="viewer_location_permission_note">Fotoğrafın kayıtlı konumunu görmek için medya konumu izni gerekir. Cihazın canlı konumu kullanılmaz.</string>
+    <string name="viewer_location_permission">Fotoğraf konum izni ver</string>
+    <string name="viewer_location">Kayıtlı konum: %1$.5f, %2$.5f</string>
 </resources>

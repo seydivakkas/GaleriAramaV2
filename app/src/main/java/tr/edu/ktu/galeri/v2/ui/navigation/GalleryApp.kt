@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -20,17 +21,20 @@ import tr.edu.ktu.galeri.v2.core.*
 import tr.edu.ktu.galeri.v2.ui.designsystem.*
 import tr.edu.ktu.galeri.v2.media.GalleryScope
 import tr.edu.ktu.galeri.v2.ui.gallery.GalleryScreen
+import tr.edu.ktu.galeri.v2.ui.viewer.MediaViewer
 
 @Composable
-fun GalleryApp(access: AccessSnapshot, onSystemSettings: () -> Unit, navController: NavHostController = rememberNavController(), scope: GalleryScope = GalleryScope(access, 0, true), onRequestMedia: () -> Unit = onSystemSettings) {
+fun GalleryApp(access: AccessSnapshot, onSystemSettings: () -> Unit, navController: NavHostController = rememberNavController(), scope: GalleryScope = GalleryScope(access, 0, true), onRequestMedia: () -> Unit = onSystemSettings, onRequestLocation: () -> Unit = onSystemSettings) {
     val latestScope = rememberUpdatedState(scope)
     val latestAccess = rememberUpdatedState(access)
     val latestRequest = rememberUpdatedState(onRequestMedia)
     val latestSettings = rememberUpdatedState(onSystemSettings)
+    val latestLocation = rememberUpdatedState(onRequestLocation)
     GalleryTheme {
         val entry by navController.currentBackStackEntryAsState()
         val route = entry?.destination?.route ?: MainDestination.PHOTOS.route
         val main = Routes.main(route)
+        val activeRoute = rememberUpdatedState(route)
         val title = stringResource(when (route) {
             MainDestination.COLLECTIONS.route -> R.string.collections
             MainDestination.SEARCH.route -> R.string.search
@@ -41,7 +45,7 @@ fun GalleryApp(access: AccessSnapshot, onSystemSettings: () -> Unit, navControll
         })
         Scaffold(
             topBar = {
-                GalleryTopBar(title, onBack = if (main == null) ({ navController.popBackStack(); Unit }) else null,
+                if (route != Routes.MEDIA) GalleryTopBar(title, onBack = if (main == null) ({ navController.popBackStack(); Unit }) else null,
                     onSettings = if (main != null) ({ navController.navigate(Routes.SETTINGS) { launchSingleTop = true } }) else null)
             },
             bottomBar = {
@@ -61,7 +65,13 @@ fun GalleryApp(access: AccessSnapshot, onSystemSettings: () -> Unit, navControll
                 composable(MainDestination.SEARCH.route) { SearchFoundation() }
                 composable(Routes.SETTINGS) { SettingsFoundation(latestAccess.value, latestSettings.value) }
                 composable(Routes.MEDIA, arguments = listOf(navArgument(Routes.MEDIA_ARG) { type = NavType.StringType })) { item ->
-                    FoundationPage(if (MediaId.parse(item.arguments?.getString(Routes.MEDIA_ARG)) == null) R.string.invalid_route else R.string.viewer_pending)
+                    val id = MediaId.parse(item.arguments?.getString(Routes.MEDIA_ARG))
+                    if (id == null) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text(stringResource(R.string.invalid_route))
+                            TextButton(onClick = { navController.popBackStack() }) { Text(stringResource(R.string.navigate_back)) }
+                        }
+                    } else MediaViewer(id, latestScope.value.copy(active = latestScope.value.active && activeRoute.value == Routes.MEDIA), { navController.popBackStack() }, latestLocation.value)
                 }
                 composable(Routes.ALBUM, arguments = listOf(navArgument(Routes.ALBUM_ARG) { type = NavType.StringType })) { item ->
                     FoundationPage(if (AlbumId.parse(item.arguments?.getString(Routes.ALBUM_ARG)) == null) R.string.invalid_route else R.string.album_pending)
