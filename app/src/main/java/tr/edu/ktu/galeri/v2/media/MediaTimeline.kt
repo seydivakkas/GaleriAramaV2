@@ -20,7 +20,10 @@ data class LocalMedia(
     val id: String, val uri: String, val kind: MediaKind,
     val name: String, val mime: String?, val timestampMillis: Long?,
     val sizeBytes: Long?, val durationMillis: Long?, val bucket: String?,
-    val width: Int? = null, val height: Int? = null
+    val width: Int? = null, val height: Int? = null,
+    val volume: String? = null, val bucketId: String? = null,
+    val generationAdded: Long? = null, val dateAddedSeconds: Long? = null,
+    val providerVersion: String? = null
 )
 
 fun mediaKey(volume: String, kind: MediaKind, id: Long): String =

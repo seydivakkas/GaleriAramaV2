@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">GaleriArama V2</string>
     <string name="foundation_title">GaleriArama V2</string>
-    <string name="foundation_status">F03 — Yerel galeri ve medya görüntüleyici. AI araması henüz uygulanmadı.</string>
+    <string name="foundation_status">F04 — Yerel galeri, medya görüntüleyici ve albümler. AI araması henüz uygulanmadı.</string>
     <string name="photo_access">Fotoğraf erişimi: %1$s</string>
     <string name="video_access">Video erişimi: %1$s</string>
     <string name="access_none">Yok</string>
@@ -70,4 +70,32 @@
     <string name="viewer_location_permission_note">Fotoğrafın kayıtlı konumunu görmek için medya konumu izni gerekir. Cihazın canlı konumu kullanılmaz.</string>
     <string name="viewer_location_permission">Fotoğraf konum izni ver</string>
     <string name="viewer_location">Kayıtlı konum: %1$.5f, %2$.5f</string>
+    <string name="virtual_albums">Sanal albümler</string>
+    <string name="virtual_album_description">Albümler yalnızca medya referanslarını tutar; orijinal dosyalar değişmez.</string>
+    <string name="virtual_album_label">Sanal albüm</string>
+    <string name="device_folders">Cihaz klasörleri</string>
+    <string name="device_folder_description">MediaStore cihaz klasörleri salt okunurdur.</string>
+    <string name="folder_label">Cihaz klasörü · %1$s</string>
+    <string name="unnamed_folder">Adsız klasör</string>
+    <string name="create_album">Albüm oluştur</string>
+    <string name="no_albums">Henüz sanal albüm yok.</string>
+    <string name="no_folders">Erişilebilir cihaz klasörü yok.</string>
+    <string name="album_name">Albüm adı</string>
+    <string name="album_name_rule">1–80 karakter; kontrol karakteri içeremez.</string>
+    <string name="save_album">Kaydet</string>
+    <string name="rename_album">Ad değiştir</string>
+    <string name="delete_album">Albümü sil</string>
+    <string name="delete_album_note">Yalnız sanal albüm ve üyelikleri silinecek. Orijinal fotoğraf ve videolar değişmeyecek.</string>
+    <string name="remove_album_note">Yalnız seçili albüm üyelikleri kaldırılacak. Orijinal dosyalar ve diğer albümler değişmeyecek.</string>
+    <string name="confirm_album_action">Onayla</string>
+    <string name="add_media">Medya ekle</string>
+    <string name="choose_album_media">Albüme eklenecek erişilebilir medyaları seçin.</string>
+    <string name="add_selected">%1$d öğe ekle</string>
+    <string name="remove_from_album">Albümden çıkar</string>
+    <string name="choose_cover">Kapak yap</string>
+    <string name="membership_preserved">Erişilemeyen medya gizlenir; üyelikler kendiliğinden silinmez.</string>
+    <string name="visible_count">%1$d görünür öğe</string>
+    <string name="visible_count_unknown">Medya sayısı henüz doğrulanmadı.</string>
+    <string name="collection_unavailable">Koleksiyon artık erişilebilir değil veya bulunamadı.</string>
+    <string name="album_operation_error">Albüm işlemi tamamlanamadı. Erişimi kontrol edip yeniden deneyin.</string>
 </resources>

@@ -31,6 +31,10 @@ import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import tr.edu.ktu.galeri.v2.data.albums.*
+import tr.edu.ktu.galeri.v2.ui.navigation.AlbumId
 import tr.edu.ktu.galeri.v2.R
 import tr.edu.ktu.galeri.v2.media.*
 import tr.edu.ktu.galeri.v2.ui.designsystem.*
@@ -44,7 +48,7 @@ private sealed interface ViewerData {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun MediaViewer(id: MediaId, scope: GalleryScope, onBack: () -> Unit, onRequestLocation: () -> Unit = {}) {
+fun MediaViewer(id: MediaId, scope: GalleryScope, onBack: () -> Unit, onRequestLocation: () -> Unit = {}, collection: AlbumId? = null) {
     val context = LocalContext.current
     val source = remember(context.applicationContext) { MediaStoreSource(context.applicationContext) }
     var currentId by rememberSaveable(id.value) { mutableStateOf(id.value) }
@@ -54,17 +58,20 @@ fun MediaViewer(id: MediaId, scope: GalleryScope, onBack: () -> Unit, onRequestL
     var retry by remember { mutableIntStateOf(0) }
     var info by rememberSaveable(id.value) { mutableStateOf(false) }
     var data by remember(scope, retry) { mutableStateOf<ViewerData>(ViewerData.Loading) }
-    LaunchedEffect(scope, retry, source) {
+    LaunchedEffect(scope, retry, source, collection) {
         if (!scope.active) return@LaunchedEffect
         if (!scope.allows(MediaKind.PHOTO) && !scope.allows(MediaKind.VIDEO)) {
             data = ViewerData.Unavailable
             return@LaunchedEffect
         }
         try {
-            source.changes().conflate().collectLatest {
+            val records = if (collection != null && !CollectionPolicy.isFolder(collection.value))
+                AlbumRepository(context.applicationContext).albums else flowOf(emptyList<AlbumRecord>())
+            source.changes().conflate().combine(records) { _, albums -> albums }.collectLatest { albums ->
                 data = ViewerData.Loading
                 try {
-                    data = ViewerData.Ready(ViewerPolicy.ordered(source.read(scope), scope))
+                    val visible = ViewerPolicy.ordered(source.read(scope), scope)
+                    data = ViewerData.Ready(if (collection == null) visible else CollectionPolicy.collectionItems(collection.value, albums, visible))
                 } catch (e: CancellationException) { throw e }
                 catch (_: Exception) { data = ViewerData.Unavailable }
             }

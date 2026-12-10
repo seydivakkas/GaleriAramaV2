@@ -1,6 +1,6 @@
 # GaleriAramaV2 — Master Development Plan
 
-Durum: F00–F02 CI PASS; fiziksel kabul #4/#5/#7 açık. F03 geliştirme PR'ı. 12 faz, 98 alt görev.
+Durum: F00–F03 CI PASS; fiziksel kabul #4/#5/#7/#9 açık. F04 geliştirme PR'ı. 12 faz, 98 alt görev.
 
 ## Ürün sınırı
 Google Fotoğraflar benzeri galeri iş akışları, özgün kimlik ve Türkçe cihaz içi arama. Bulut, hesap, ücretli API, Magic Eraser, yeni yüz tanıma modeli, üretken düzenleme ve video semantik arama kapsam dışı. Video oynatma kapsam içi.
@@ -11,8 +11,8 @@ Google Fotoğraflar benzeri galeri iş akışları, özgün kimlik ve Türkçe c
 | [F00](docs/phases/F00.md) | Baseline & Scope Freeze | Yok | 8 | CI PASS / ACCEPTANCE OPEN |
 | [F01](docs/phases/F01.md) | Design System & Navigation | F00 | 8 | CI PASS / ACCEPTANCE OPEN |
 | [F02](docs/phases/F02.md) | Gallery Timeline | F01 | 8 | CI PASS / ACCEPTANCE OPEN |
-| [F03](docs/phases/F03.md) | Media Viewer | F02 | 7 | IMPLEMENTED / CI PENDING |
-| [F04](docs/phases/F04.md) | Collections & Albums | F02 | 7 | PLANNED |
+| [F03](docs/phases/F03.md) | Media Viewer | F02 | 7 | CI PASS / ACCEPTANCE OPEN |
+| [F04](docs/phases/F04.md) | Collections & Albums | F02 | 7 | IMPLEMENTED / CI PENDING |
 | [F05](docs/phases/F05.md) | Media Actions | F03,F04 | 8 | PLANNED |
 | [F06](docs/phases/F06.md) | Photo Editor | F03,F05 | 8 | PLANNED |
 | [F07](docs/phases/F07.md) | AI Engine Integration | F00,F02,F05,F06 | 10 | PLANNED |
