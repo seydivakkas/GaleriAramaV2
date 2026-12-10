@@ -37,7 +37,7 @@ jobs:
       - name: Build, lint and unit tests
         run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest lintDebug testDebugUnitTest
       - name: Verify JVM test execution
-        run: python3 tools/check_junit.py app/build/test-results/testDebugUnitTest 16
+        run: python3 tools/check_junit.py app/build/test-results/testDebugUnitTest 29
       - name: Verify APK identity, signature, SDK and offline manifest
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk

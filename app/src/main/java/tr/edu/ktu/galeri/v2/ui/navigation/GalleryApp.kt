@@ -23,6 +23,10 @@ import tr.edu.ktu.galeri.v2.ui.gallery.GalleryScreen
 
 @Composable
 fun GalleryApp(access: AccessSnapshot, onSystemSettings: () -> Unit, navController: NavHostController = rememberNavController(), scope: GalleryScope = GalleryScope(access, 0, true), onRequestMedia: () -> Unit = onSystemSettings) {
+    val latestScope = rememberUpdatedState(scope)
+    val latestAccess = rememberUpdatedState(access)
+    val latestRequest = rememberUpdatedState(onRequestMedia)
+    val latestSettings = rememberUpdatedState(onSystemSettings)
     GalleryTheme {
         val entry by navController.currentBackStackEntryAsState()
         val route = entry?.destination?.route ?: MainDestination.PHOTOS.route
@@ -52,10 +56,10 @@ fun GalleryApp(access: AccessSnapshot, onSystemSettings: () -> Unit, navControll
         ) { padding ->
             NavHost(navController, startDestination = MainDestination.PHOTOS.route,
                 modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
-                composable(MainDestination.PHOTOS.route) { GalleryScreen(scope, onRequestMedia, onSystemSettings) { id -> navController.navigate(Routes.media(id)) { launchSingleTop = true } } }
+                composable(MainDestination.PHOTOS.route) { GalleryScreen(latestScope.value, latestRequest.value, latestSettings.value) { id -> navController.navigate(Routes.media(id)) { launchSingleTop = true } } }
                 composable(MainDestination.COLLECTIONS.route) { FoundationPage(R.string.collections_pending) }
                 composable(MainDestination.SEARCH.route) { SearchFoundation() }
-                composable(Routes.SETTINGS) { SettingsFoundation(access, onSystemSettings) }
+                composable(Routes.SETTINGS) { SettingsFoundation(latestAccess.value, latestSettings.value) }
                 composable(Routes.MEDIA, arguments = listOf(navArgument(Routes.MEDIA_ARG) { type = NavType.StringType })) { item ->
                     FoundationPage(if (MediaId.parse(item.arguments?.getString(Routes.MEDIA_ARG)) == null) R.string.invalid_route else R.string.viewer_pending)
                 }
