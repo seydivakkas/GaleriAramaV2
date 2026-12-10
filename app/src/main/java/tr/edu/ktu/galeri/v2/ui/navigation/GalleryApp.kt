@@ -22,6 +22,8 @@ import tr.edu.ktu.galeri.v2.ui.designsystem.*
 import tr.edu.ktu.galeri.v2.media.GalleryScope
 import tr.edu.ktu.galeri.v2.ui.gallery.GalleryScreen
 import tr.edu.ktu.galeri.v2.ui.viewer.MediaViewer
+import tr.edu.ktu.galeri.v2.ui.collections.CollectionsScreen
+import tr.edu.ktu.galeri.v2.ui.collections.AlbumDetailScreen
 
 @Composable
 fun GalleryApp(access: AccessSnapshot, onSystemSettings: () -> Unit, navController: NavHostController = rememberNavController(), scope: GalleryScope = GalleryScope(access, 0, true), onRequestMedia: () -> Unit = onSystemSettings, onRequestLocation: () -> Unit = onSystemSettings) {
@@ -61,20 +63,29 @@ fun GalleryApp(access: AccessSnapshot, onSystemSettings: () -> Unit, navControll
             NavHost(navController, startDestination = MainDestination.PHOTOS.route,
                 modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
                 composable(MainDestination.PHOTOS.route) { GalleryScreen(latestScope.value, latestRequest.value, latestSettings.value) { id -> navController.navigate(Routes.media(id)) { launchSingleTop = true } } }
-                composable(MainDestination.COLLECTIONS.route) { FoundationPage(R.string.collections_pending) }
+                composable(MainDestination.COLLECTIONS.route) {
+                    CollectionsScreen(latestScope.value.copy(active = latestScope.value.active && activeRoute.value == MainDestination.COLLECTIONS.route), latestRequest.value, latestSettings.value) { id ->
+                        navController.navigate(Routes.album(id)) { launchSingleTop = true }
+                    }
+                }
                 composable(MainDestination.SEARCH.route) { SearchFoundation() }
                 composable(Routes.SETTINGS) { SettingsFoundation(latestAccess.value, latestSettings.value) }
-                composable(Routes.MEDIA, arguments = listOf(navArgument(Routes.MEDIA_ARG) { type = NavType.StringType })) { item ->
+                composable(Routes.MEDIA, arguments = listOf(navArgument(Routes.MEDIA_ARG) { type = NavType.StringType }, navArgument(Routes.COLLECTION_ARG) { type = NavType.StringType; nullable = true; defaultValue = null })) { item ->
                     val id = MediaId.parse(item.arguments?.getString(Routes.MEDIA_ARG))
-                    if (id == null) {
+                    val rawCollection = item.arguments?.getString(Routes.COLLECTION_ARG)
+                    val collection = AlbumId.parse(rawCollection)
+                    if (id == null || (rawCollection != null && collection == null)) {
                         Column(Modifier.padding(16.dp)) {
                             Text(stringResource(R.string.invalid_route))
                             TextButton(onClick = { navController.popBackStack() }) { Text(stringResource(R.string.navigate_back)) }
                         }
-                    } else MediaViewer(id, latestScope.value.copy(active = latestScope.value.active && activeRoute.value == Routes.MEDIA), { navController.popBackStack() }, latestLocation.value)
+                    } else MediaViewer(id, latestScope.value.copy(active = latestScope.value.active && activeRoute.value == Routes.MEDIA), { navController.popBackStack() }, latestLocation.value, collection)
                 }
                 composable(Routes.ALBUM, arguments = listOf(navArgument(Routes.ALBUM_ARG) { type = NavType.StringType })) { item ->
-                    FoundationPage(if (AlbumId.parse(item.arguments?.getString(Routes.ALBUM_ARG)) == null) R.string.invalid_route else R.string.album_pending)
+                    val id = AlbumId.parse(item.arguments?.getString(Routes.ALBUM_ARG))
+                    if (id == null) FoundationPage(R.string.invalid_route)
+                    else AlbumDetailScreen(id, latestScope.value.copy(active = latestScope.value.active && activeRoute.value == Routes.ALBUM), latestRequest.value, latestSettings.value,
+                        { mediaId, albumId -> navController.navigate(Routes.media(mediaId, albumId)) { launchSingleTop = true } }, { navController.popBackStack() })
                 }
             }
         }

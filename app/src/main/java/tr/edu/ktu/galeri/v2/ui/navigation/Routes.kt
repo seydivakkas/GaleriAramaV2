@@ -25,9 +25,11 @@ object Routes {
     const val SETTINGS = "settings"
     const val MEDIA_ARG = "mediaId"
     const val ALBUM_ARG = "albumId"
-    const val MEDIA = "media/{$MEDIA_ARG}"
+    const val COLLECTION_ARG = "collectionId"
+    const val MEDIA = "media/{$MEDIA_ARG}?collectionId={$COLLECTION_ARG}"
     const val ALBUM = "album/{$ALBUM_ARG}"
-    fun media(id: MediaId): String = "media/${id.value}"
+    fun media(id: MediaId, collection: AlbumId? = null): String = "media/${id.value}" +
+        (collection?.let { "?collectionId=${it.value}" } ?: "")
     fun album(id: AlbumId): String = "album/${id.value}"
     fun main(route: String?): MainDestination? = MainDestination.entries.firstOrNull { it.route == route }
 }

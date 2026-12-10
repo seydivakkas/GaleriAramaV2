@@ -38,6 +38,9 @@ object CollectionPolicy {
         }.distinctBy { it.id }.sortedWith(ordering)
         return VirtualAlbum(record, items, items.firstOrNull { it.id == record.album.coverMediaId } ?: items.firstOrNull())
     }
+    fun collectionItems(id: String, records: List<AlbumRecord>, visible: List<LocalMedia>): List<LocalMedia> =
+        if (isFolder(id)) folders(visible).firstOrNull { it.id == id }?.items.orEmpty()
+        else records.firstOrNull { it.album.id == id }?.let { resolve(it, visible).items }.orEmpty()
     fun membersFor(albumId: String, selected: Set<String>, visible: List<LocalMedia>, now: Long): List<AlbumMediaEntity> =
         visible.distinctBy { it.id }.filter { it.id in selected }.mapNotNull { item ->
             token(item)?.let { AlbumMediaEntity(albumId, item.id, it, now) }

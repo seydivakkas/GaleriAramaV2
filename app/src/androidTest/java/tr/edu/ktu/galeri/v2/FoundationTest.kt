@@ -14,7 +14,7 @@ class FoundationTest {
         compose.onNodeWithText("GaleriArama V2").assertIsDisplayed()
         compose.onNodeWithTag("tab_photos").assertIsSelected()
         compose.onNodeWithTag("settings_button").performClick()
-        compose.onNodeWithText("F03 — Yerel galeri ve medya görüntüleyici. AI araması henüz uygulanmadı.").assertExists()
+        compose.onNodeWithText("F04 — Yerel galeri, medya görüntüleyici ve albümler. AI araması henüz uygulanmadı.").assertExists()
     }
 
     @Test fun independentIdentityAndNoInternet() {
@@ -26,7 +26,7 @@ class FoundationTest {
 
     @Test fun tabsAndSettingsBack() {
         compose.onNodeWithTag("tab_collections").performClick()
-        compose.onNodeWithText("Cihaz klasörleri ve albüm yönetimi F04 ile bağlanacak.").assertIsDisplayed()
+        compose.onNodeWithText("Sanal albümler").assertIsDisplayed()
         compose.onNodeWithTag("settings_button").performClick()
         compose.onNodeWithText("Gizlilik ve izinler").assertIsDisplayed()
         compose.onNodeWithContentDescription("Geri").performClick()
