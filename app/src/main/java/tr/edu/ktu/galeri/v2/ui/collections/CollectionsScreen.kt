@@ -257,7 +257,9 @@ fun AlbumDetailScreen(id: AlbumId, scope: GalleryScope, onRequestMedia: () -> Un
     val title = if (folderMode) folder?.name?.ifBlank { stringResource(R.string.unnamed_folder) }
         ?: stringResource(R.string.device_folders) else requireNotNull(record).album.name
     val chosen = selected.toSet()
-    val display = if (picker) visible.orEmpty().filter { CollectionPolicy.token(it) != null && it.id !in items.mapTo(hashSetOf()) { m -> m.id } } else items
+    val memberIds = remember(items) { items.mapTo(hashSetOf()) { it.id } }
+    val display = if (picker) visible.orEmpty().filter { CollectionPolicy.token(it) != null && it.id !in memberIds } else items
+    val chosenTokens = CollectionPolicy.selectedTokens(chosen, display)
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(vertical = 8.dp))
         Text(stringResource(if (folderMode) R.string.device_folder_description else R.string.virtual_album_description))
@@ -271,8 +273,8 @@ fun AlbumDetailScreen(id: AlbumId, scope: GalleryScope, onRequestMedia: () -> Un
                     TextButton(onClick = { picker = false; selected = emptySet() }, enabled = !busy) { Text(stringResource(R.string.cancel)) }
                     Button(onClick = {
                         val original = scope
-                        perform { repository.add(id.value, chosen, original) { latestScope.value == original && original.active }; picker = false }
-                    }, enabled = !busy && chosen.isNotEmpty() && visible != null) { Text(stringResource(R.string.add_selected, chosen.size)) }
+                        perform { repository.add(id.value, chosenTokens, original) { latestScope.value == original && original.active }; picker = false }
+                    }, enabled = !busy && chosen.isNotEmpty() && chosenTokens.size == chosen.size && visible != null) { Text(stringResource(R.string.add_selected, chosen.size)) }
                 }
             } else {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -286,8 +288,8 @@ fun AlbumDetailScreen(id: AlbumId, scope: GalleryScope, onRequestMedia: () -> Un
                         TextButton(onClick = { dialog = "remove" }, enabled = !busy) { Text(stringResource(R.string.remove_from_album)) }
                         TextButton(onClick = {
                             val original = scope
-                            perform { repository.cover(id.value, chosen.single(), original) { latestScope.value == original && original.active } }
-                        }, enabled = !busy && chosen.size == 1) { Text(stringResource(R.string.choose_cover)) }
+                            perform { repository.cover(id.value, chosen.single(), chosenTokens.getValue(chosen.single()), original) { latestScope.value == original && original.active } }
+                        }, enabled = !busy && chosen.size == 1 && chosenTokens.size == 1) { Text(stringResource(R.string.choose_cover)) }
                     }
                 }
                 if (visible != null) Text(stringResource(R.string.visible_count, items.size))
@@ -321,7 +323,7 @@ fun AlbumDetailScreen(id: AlbumId, scope: GalleryScope, onRequestMedia: () -> Un
                 TextButton(enabled = !busy && (deleting || (chosen.isNotEmpty() && visible != null)), onClick = {
                     val original = scope
                     if (deleting) perform { repository.delete(id.value); onBack() }
-                    else perform { repository.remove(id.value, chosen, original) { latestScope.value == original && original.active } }
+                    else perform { repository.remove(id.value, chosenTokens, original) { latestScope.value == original && original.active } }
                 }) { Text(stringResource(R.string.confirm_album_action)) }
             }, dismissButton = { TextButton(onClick = { dialog = "" }, enabled = !busy) { Text(stringResource(R.string.cancel)) } })
     }

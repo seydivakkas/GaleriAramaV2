@@ -59,6 +59,7 @@ class MediaStoreSource(context: Context) {
         val columns = listOf("_id", "_display_name", "mime_type", "datetaken", "date_added", "_size", "bucket_display_name", "bucket_id", "width", "height") +
             if (Build.VERSION.SDK_INT >= 30) listOf("generation_added") else emptyList()
         for (volume in volumes().sorted()) {
+            val providerVersion = if (Build.VERSION.SDK_INT >= 30) MediaStore.getVersion(app, volume) else null
             for (kind in MediaKind.entries) {
                 jobContext.ensureActive()
                 if (!scope.allows(kind)) continue
@@ -80,7 +81,7 @@ class MediaStoreSource(context: Context) {
                             c.stringOrNull("bucket_display_name"),
                             c.longOrNull("width")?.takeIf { it in 1..Int.MAX_VALUE.toLong() }?.toInt(),
                             c.longOrNull("height")?.takeIf { it in 1..Int.MAX_VALUE.toLong() }?.toInt(),
-                            volume, c.stringOrNull("bucket_id"), c.longOrNull("generation_added"), c.longOrNull("date_added")
+                            volume, c.stringOrNull("bucket_id"), c.longOrNull("generation_added"), c.longOrNull("date_added"), providerVersion
                         ))
                     }
                 }

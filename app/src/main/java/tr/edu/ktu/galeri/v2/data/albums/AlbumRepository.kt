@@ -22,25 +22,25 @@ class AlbumRepository(context: Context) {
     suspend fun delete(id: String) {
         check(dao.deleteAlbum(id) == 1)
     }
-    suspend fun add(id: String, selected: Set<String>, scope: GalleryScope, stillCurrent: () -> Boolean) {
+    suspend fun add(id: String, selected: Map<String, String>, scope: GalleryScope, stillCurrent: () -> Boolean) {
         require(selected.isNotEmpty())
         val visible = CollectionPolicy.visible(source.read(scope), scope)
-        val members = CollectionPolicy.membersFor(id, selected, visible, System.currentTimeMillis())
-        check(stillCurrent() && members.size == selected.size)
+        val members = CollectionPolicy.membersFor(id, selected.keys, visible, System.currentTimeMillis())
+        check(stillCurrent() && members.associate { it.mediaId to it.identityToken } == selected)
         dao.addMembers(id, members)
     }
     suspend fun remove(id: String, selected: Set<String>, scope: GalleryScope, stillCurrent: () -> Boolean) {
         require(selected.isNotEmpty())
         val visible = CollectionPolicy.visible(source.read(scope), scope)
         val record = dao.snapshot().firstOrNull { it.album.id == id } ?: error("Album missing")
-        val valid = CollectionPolicy.resolve(record, visible).items.mapTo(hashSetOf()) { it.id }
-        check(stillCurrent() && valid.containsAll(selected))
-        dao.removeMembers(id, selected)
+        val valid = CollectionPolicy.selectedTokens(selected.keys, CollectionPolicy.resolve(record, visible).items)
+        check(stillCurrent() && valid == selected)
+        dao.removeMembers(id, selected.keys)
     }
-    suspend fun cover(id: String, selected: String, scope: GalleryScope, stillCurrent: () -> Boolean) {
+    suspend fun cover(id: String, selected: String, expectedToken: String, scope: GalleryScope, stillCurrent: () -> Boolean) {
         val item = CollectionPolicy.visible(source.read(scope), scope).firstOrNull { it.id == selected }
         val token = item?.let(CollectionPolicy::token)
-        check(stillCurrent() && token != null)
+        check(stillCurrent() && token != null && token == expectedToken)
         check(dao.chooseCover(id, selected, token))
     }
 }

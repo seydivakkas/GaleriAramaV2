@@ -15,7 +15,7 @@ object CollectionPolicy {
     fun newAlbumId() = "album-" + UUID.randomUUID().toString()
     fun isFolder(id: String) = id.startsWith("folder-")
     fun token(item: LocalMedia): String? =
-        item.generationAdded?.takeIf { it > 0 }?.let { "generation:$it" }
+        item.generationAdded?.takeIf { it > 0 && !item.providerVersion.isNullOrBlank() }?.let { "generation:${item.providerVersion}:$it" }
             ?: item.dateAddedSeconds?.takeIf { it > 0 }?.let { "added:$it" }
     fun visible(items: List<LocalMedia>, scope: GalleryScope): List<LocalMedia> =
         items.filter { scope.allows(it.kind) }.distinctBy { it.id }.sortedWith(ordering)
@@ -41,6 +41,8 @@ object CollectionPolicy {
     fun collectionItems(id: String, records: List<AlbumRecord>, visible: List<LocalMedia>): List<LocalMedia> =
         if (isFolder(id)) folders(visible).firstOrNull { it.id == id }?.items.orEmpty()
         else records.firstOrNull { it.album.id == id }?.let { resolve(it, visible).items }.orEmpty()
+    fun selectedTokens(selected: Set<String>, visible: List<LocalMedia>): Map<String, String> =
+        visible.filter { it.id in selected }.mapNotNull { item -> token(item)?.let { item.id to it } }.toMap()
     fun membersFor(albumId: String, selected: Set<String>, visible: List<LocalMedia>, now: Long): List<AlbumMediaEntity> =
         visible.distinctBy { it.id }.filter { it.id in selected }.mapNotNull { item ->
             token(item)?.let { AlbumMediaEntity(albumId, item.id, it, now) }

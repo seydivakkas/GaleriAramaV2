@@ -72,7 +72,7 @@ abstract class AlbumDao {
     open suspend fun removeMembers(albumId: String, mediaIds: Set<String>) {
         val album = requireNotNull(findAlbum(albumId))
         for (id in mediaIds) deleteMember(albumId, id)
-        if (album.coverMediaId in mediaIds) updateCover(albumId, null)
+        if (album.coverMediaId?.let { it in mediaIds } == true) updateCover(albumId, null)
     }
 
     @Transaction
